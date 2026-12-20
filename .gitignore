@@ -1,6 +1,7 @@
 # Gradle
 .gradle/
 build/
+.kotlin/
 !gradle/wrapper/gradle-wrapper.jar
 
 # Android Studio / IntelliJ
@@ -12,6 +13,11 @@ captures/
 
 # Local configuration
 local.properties
+
+# Local API test emulator
+.android-test/
+.emu-home/
+.emu-tmp/
 
 # Signing material — never commit these
 keystore.properties

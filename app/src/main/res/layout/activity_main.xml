@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/surface"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:id="@+id/tabBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/surface_alt"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/tabImport"
+            style="@style/TabButton"
+            android:text="导入" />
+
+        <Button
+            android:id="@+id/tabCameras"
+            style="@style/TabButton"
+            android:text="相机" />
+
+        <Button
+            android:id="@+id/tabSettings"
+            style="@style/TabButton"
+            android:text="设置" />
+
+        <Button
+            android:id="@+id/tabUpdate"
+            style="@style/TabButton"
+            android:text="更新" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:id="@+id/tabContainer"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+</LinearLayout>

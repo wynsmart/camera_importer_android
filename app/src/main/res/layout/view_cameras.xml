@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:background="@color/surface">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingLeft="20dp"
+        android:paddingTop="14dp"
+        android:paddingRight="20dp"
+        android:paddingBottom="24dp">
+
+        <TextView
+            style="@style/SectionTitle"
+            android:paddingTop="0dp"
+            android:text="相机档案" />
+
+        <Spinner
+            android:id="@+id/cameraSpinner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            style="@style/FormLabel"
+            android:text="显示名称" />
+
+        <EditText
+            android:id="@+id/cameraLabelEdit"
+            style="@style/FormEditText"
+            android:hint="DJI Pocket 3"
+            android:inputType="text" />
+
+        <TextView
+            style="@style/FormLabel"
+            android:text="唯一 Key（用作缓存和 NAS 子目录名）" />
+
+        <EditText
+            android:id="@+id/cameraKeyEdit"
+            style="@style/FormEditText"
+            android:hint="Pocket3"
+            android:inputType="text" />
+
+        <TextView
+            style="@style/FormLabel"
+            android:text="来源文件夹（只读）" />
+
+        <TextView
+            android:id="@+id/cameraSourceName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="尚未选择"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/cameraSourceUri"
+            style="@style/BodyText"
+            android:ellipsize="middle"
+            android:maxLines="1"
+            android:text="" />
+
+        <Button
+            android:id="@+id/selectSourceButton"
+            style="@style/SecondaryAction"
+            android:text="选择来源文件夹" />
+
+        <TextView
+            style="@style/BodyText"
+            android:paddingTop="6dp"
+            android:text="通过系统文件夹选择器授权 USB 读卡器或任意目录，只申请读取权限。选择前请确认系统文件里能看到该存储。" />
+
+        <TextView
+            style="@style/FormLabel"
+            android:text="重命名规则（每行：源后缀=追加后缀）" />
+
+        <EditText
+            android:id="@+id/renameRulesEdit"
+            style="@style/FormEditText"
+            android:hint=".LRF=.MP4"
+            android:inputType="textMultiLine"
+            android:minLines="2"
+            android:gravity="top" />
+
+        <TextView
+            style="@style/FormLabel"
+            android:text="跳过目录关键字（每行一个）" />
+
+        <EditText
+            android:id="@+id/skipFoldersEdit"
+            style="@style/FormEditText"
+            android:hint="/@eaDir/"
+            android:inputType="textMultiLine"
+            android:minLines="2"
+            android:gravity="top" />
+
+        <Button
+            android:id="@+id/saveCameraButton"
+            style="@style/PrimaryAction"
+            android:text="保存相机" />
+
+        <Button
+            android:id="@+id/addCameraButton"
+            style="@style/SecondaryAction"
+            android:text="新建相机" />
+
+        <Button
+            android:id="@+id/deleteCameraButton"
+            style="@style/SecondaryAction"
+            android:text="删除当前相机" />
+
+        <TextView
+            android:id="@+id/cameraStatus"
+            style="@style/BodyText"
+            android:paddingTop="12dp"
+            android:textColor="@color/accent" />
+    </LinearLayout>
+</ScrollView>

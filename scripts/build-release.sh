@@ -17,6 +17,21 @@ if [ ! -f "${ROOT_DIR}/keystore.properties" ]; then
     exit 1
 fi
 
+RSYNC_BIN="${ROOT_DIR}/app/src/main/jniLibs/arm64-v8a/librsync.so"
+RSYNC_SHA="3025fcc55cfdcc0deed0e1b32baf74cdf776f9848282f4998a45e3e23bd80750"
+if [ ! -f "${RSYNC_BIN}" ]; then
+    echo "❌ 缺少内置 rsync: ${RSYNC_BIN}"
+    exit 1
+fi
+ACTUAL_SHA="$(shasum -a 256 "${RSYNC_BIN}" | awk '{print $1}')"
+if [ "${ACTUAL_SHA}" != "${RSYNC_SHA}" ]; then
+    echo "❌ 内置 rsync 校验失败"
+    echo "   期望: ${RSYNC_SHA}"
+    echo "   实际: ${ACTUAL_SHA}"
+    exit 1
+fi
+echo "✅ 内置 rsync 校验通过"
+
 echo "🔨 构建 Camera Importer Android v${VERSION} ..."
 ./gradlew --no-daemon clean assembleRelease
 

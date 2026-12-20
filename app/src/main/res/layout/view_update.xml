@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:background="@color/surface">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingLeft="20dp"
+        android:paddingTop="14dp"
+        android:paddingRight="20dp"
+        android:paddingBottom="24dp">
+
+        <TextView
+            style="@style/SectionTitle"
+            android:paddingTop="0dp"
+            android:text="软件更新" />
+
+        <TextView
+            android:id="@+id/updateVersionText"
+            style="@style/BodyText"
+            android:textSize="14sp"
+            android:textColor="@color/text_primary" />
+
+        <TextView
+            android:id="@+id/updateStatus"
+            style="@style/BodyText"
+            android:paddingTop="12dp"
+            android:text="尚未检查更新" />
+
+        <ProgressBar
+            android:id="@+id/updateProgress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="8dp"
+            android:layout_marginTop="10dp"
+            android:max="100"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/checkUpdateButton"
+            style="@style/PrimaryAction"
+            android:text="检查更新" />
+
+        <Button
+            android:id="@+id/installUpdateButton"
+            style="@style/SecondaryAction"
+            android:enabled="false"
+            android:text="安装更新" />
+
+        <TextView
+            style="@style/BodyText"
+            android:paddingTop="16dp"
+            android:text="更新从 GitHub Release 获取，下载后校验 SHA256。安装时需要允许「Camera Importer」安装未知应用，并由系统弹窗确认。导入任务进行中不会安装更新。" />
+    </LinearLayout>
+</ScrollView>

@@ -1,16 +1,73 @@
 # Camera Importer Android
 
-[camera_importer](https://github.com/wynsmart/camera_importer) 的 Android 版。
+[camera_importer](https://github.com/wynsmart/camera_importer) 的 Android 版。把相机 SD 卡 / USB 存储中的照片先导入手机应用缓存，按规则处理后通过 rsync 同步到 NAS，并在同步后做文件大小校验。
 
-当前处于 **setup 验证阶段**：先跑通本地构建、GitHub Release 发布、应用内自动更新和实机安装，再开发相机导入功能。
+当前版本已经具备完整导入、快照直传、预演、NAS 校验、自动更新等核心能力。
 
-## 当前范围
+## 功能
 
-- 最小 Kotlin Android 应用骨架
-- 启动时自动检查 GitHub 最新 Release
-- 发现新版本后自动下载 APK 与 `.sha256`
-- 校验 SHA256 后，通过 `PackageInstaller` 调起系统安装确认完成自更新
-- 本地构建、签名、发布脚本
+- **相机档案**：支持添加多个相机，每个相机单独配置显示名、唯一 Key、来源文件夹、重命名规则和跳过目录规则
+- **只读来源**：通过系统 Storage Access Framework（SAF）文件夹选择器授权 USB-C 读卡器或任意目录，只申请读取权限
+- **完整导入（5 阶段）**
+  1. 验证环境
+  2. 相机来源 → 应用本地缓存
+  3. 缓存后处理：后缀追加重命名、跳过目录规则
+  4. 本地缓存 → NAS（rsync）
+  5. NAS 数据比对校验（`rsync -n -i --size-only`）
+- **快照直传（3 阶段）**：选择已有缓存快照继续上传 / 校验，用于断点续传
+- **预演模式**：完整走扫描、规划、日志流程，但不写入缓存、不访问 NAS
+- **内置 rsync**：APK 内置 arm64-v8a rsync 3.5.2，支持 `rsync://` daemon 地址、密码文件、超时和按文件重试
+- **NAS 连接检测**：TCP 连通性 + rsync daemon 认证测试
+- **缓存快照管理**：查看文件数量 / 大小，删除指定快照（删除前二次确认）
+- **实时日志 + 运行日志**：界面日志、主日志轮转、最近 10 次运行目录、rsync 原始 stdout/stderr
+- **应用内自动更新**：启动时检查 GitHub Release，下载 APK、校验 SHA256、调起系统安装确认
+- **进度与取消**：显示阶段、整体 / 当前文件进度、当前文件；导入可取消
+
+## 安装与首次使用
+
+1. 从 GitHub Release 下载 APK 安装；HyperOS 需要允许浏览器或文件管理器「安装未知应用」
+2. 打开应用，进入「相机」页
+3. 选择一个相机档案（或点击「新建相机」）
+4. 点击「选择来源文件夹」，在系统文件选择器中授权读卡器 / SD 卡 / 目标目录
+   - 只需要读取权限
+   - 如果系统文件选择器里看不到 USB 存储，先在系统文件管理器中确认该存储已识别
+5. 按需填写重命名规则，例如 `.LRF=.MP4` 会把 `IMG_0001.LRF` 变成 `IMG_0001.LRF.MP4`
+6. 点击「保存相机」
+7. 进入「设置」页，填写 NAS 地址和密码，点击「保存并测试 NAS 连接」
+8. 回到「导入」页，建议先勾选「预演模式」跑一遍，再关闭预演执行正式导入
+
+NAS 地址格式：
+
+```text
+rsync://user@host:873/module/path
+```
+
+例如：
+
+```text
+rsync://wynsmart@FanNasMax.local/home/Photos
+```
+
+> 如果 `.local` 主机名在手机网络里无法解析，请改用 NAS 的 IP 地址。
+
+### 第一次导入时
+
+- 完整导入会在应用专属外部存储中创建 `<缓存根>/<相机 Key>/<YYYY-MM-DD_HHMMSS>/` 快照
+- 处理完的后处理结果和 NAS 目录结构都使用该时间戳快照名
+- NAS 同步使用 `--mkpath`，目标上缺失的 `相机Key/时间戳` 目录会自动创建
+- 同步会排除 `.DS_Store` 和 `._*`
+- Android 外部存储的 UID/GID/权限不适合 NAS，因此同步使用 `--no-owner --no-group --no-perms`，只保留文件内容和时间等数据
+
+## Android 版与原 macOS 版的差异
+
+- 来源目录通过 SAF 授权，不做挂载卷自动探测
+- 缓存固定在应用专属外部存储（`Android/data/com.wynsmart.camera_importer/files/camera_importer_cached`），不单独选择缓存磁盘
+- 来源只申请读取权限，因此**不提供**清空 SD 卡、弹出 SD 卡功能
+- 没有 SD 卡可写权限的情况下，导入失败时的本地快照会保留，但未完成的复制临时目录会清理；只支持对完整快照做快照直传
+- 导入任务目前在 Activity 内执行，并会在导入期间保持屏幕常亮；**请保持应用在前台**。后台保活（Foreground Service）会在后续版本加入
+- 暂未提供界面语言切换（当前为中文界面）
+- 暂未提供“快速清理来源 / 推出 SD 卡”
+- 原版 macOS 的系统级路径检查、rsync 二进制签名检查不再适用；Android 版内置固定版本 rsync，并由构建脚本校验 SHA256
 
 ## 环境
 
@@ -23,6 +80,7 @@
   - `build-tools;35.0.0`
   - `platform-tools`
 - Gradle Wrapper 8.11.1、Android Gradle Plugin 8.7.3、Kotlin 2.0.21
+- AndroidX `documentfile` 依赖
 
 脚本会通过 `scripts/env.sh` 自动定位 JDK 与 Android SDK。
 
@@ -40,6 +98,8 @@ Release 构建需要先配置签名：
 ./scripts/setup-signing.sh     # 只需执行一次
 ./scripts/build-release.sh     # 产物在 dist/，同时生成 .sha256
 ```
+
+`build-release.sh` 会先校验内置 rsync 二进制的 SHA256，再构建、校验签名并生成发布文件。
 
 ## 发布 GitHub Release
 
@@ -63,8 +123,6 @@ Release 构建需要先配置签名：
 ASSUME_YES=1 ./scripts/publish.sh 0.2.0
 ```
 
-首次发布当前版本 `0.1.0` 时可以执行 `./scripts/publish.sh 0.1.0`（仅当该 tag 尚不存在）。
-
 自动更新要求 GitHub 仓库为 **Public**，因为 App 不内置任何 GitHub 凭据。
 
 ## 版本号
@@ -72,8 +130,8 @@ ASSUME_YES=1 ./scripts/publish.sh 0.2.0
 唯一来源是 `version.properties`：
 
 ```properties
-VERSION_NAME=0.1.0
-VERSION_CODE=1
+VERSION_NAME=0.2.0
+VERSION_CODE=4
 ```
 
 `versionName` 用于界面显示和自动更新比较；`versionCode` 用于 Android 覆盖安装，发布新版本时脚本会自动递增。
@@ -95,43 +153,60 @@ VERSION_CODE=1
 
 注意：
 
-- Android 不允许应用静默安装更新，最后一律需要用户在系统弹窗中确认。
+- Android 不允许应用静默安装更新，最后仍需用户在系统弹窗中确认。
 - 首次安装或首次自更新前，需要在系统设置里允许本应用“安装未知应用”。
 - 新旧 APK 必须使用同一把签名密钥，否则系统会拒绝覆盖安装。
+- 导入任务进行中会禁用「安装更新」按钮。
 
-## 实机验证步骤
+## 数据与日志位置
 
-1. 手机开启 USB 调试并连接电脑，执行 `adb devices` 确认设备在线
-2. 安装 Release APK：
-
-   ```bash
-   "$ANDROID_HOME/platform-tools/adb" install -r dist/CameraImporterAndroid_0.1.0.apk
-   ```
-
-   也可以直接在手机上打开 GitHub Release 页面下载安装。
-3. 打开应用，确认版本号与界面正常
-4. 发布一个更高的版本（例如 `0.2.0`）
-5. 重新打开或点击「检查更新」，确认应用能发现新版本、自动下载、校验并提示安装
-6. 确认系统安装弹窗后完成覆盖安装，重新打开确认版本号已更新
+- 配置：应用私有目录 `files/settings.json`
+- 主日志：应用私有目录 `files/logs/app.log`（5 MB 轮转）
+- 运行日志：`files/logs/runs/<时间戳>-<相机Key>/`
+  - `run.log`
+  - `rsync.stdout.log`
+  - `rsync.stderr.log`
+- 运行日志目录自动保留最近 10 次
+- 同步密码：运行前写入 `files/secrets/rsync.pass`，权限 `0600`
+- 缓存快照：`Android/data/com.wynsmart.camera_importer/files/camera_importer_cached/`
+- 缓存和配置在卸载应用时会被清除
 
 ## 项目结构
 
 ```
-app/                               Android 应用
-  src/main/java/.../MainActivity.kt            主界面与更新逻辑
-  src/main/java/.../InstallResultReceiver.kt   安装结果接收
-  src/main/res/...                            图标、主题、颜色
+app/
+  src/main/java/com/wynsmart/camera_importer/
+    MainActivity.kt                    四页界面
+    InstallResultReceiver.kt           安装结果接收
+    data/Config.kt                     配置模型、JSON 持久化、默认值
+    core/AppLog.kt                     日志
+    core/Storage.kt                    SAF 扫描、缓存快照
+    core/Rsync.kt                      rsync 执行、进度解析、NAS 检查
+    core/ImportEngine.kt               导入编排、重试、校验
+    core/UpdateManager.kt              GitHub 自动更新
+  src/main/jniLibs/arm64-v8a/librsync.so
+  src/main/res/layout/                 四个页面布局
 scripts/
-  env.sh                            JDK / Android SDK 环境定位
-  setup-signing.sh                  生成发布签名
-  build-release.sh                  构建签名 APK + SHA256
-  publish.sh                        版本号、tag、GitHub Release 发布
-docs/RELEASE_NOTES_TEMPLATE.md      Release Notes 模板
-version.properties                 版本号唯一来源
+  env.sh                               JDK / Android SDK 定位
+  setup-signing.sh                    生成发布签名
+  build-release.sh                    校验 rsync、构建签名 APK + SHA256
+  publish.sh                          版本号、tag、GitHub Release 发布
+third_party/rsync/                    rsync 来源、版本、许可证说明
+docs/RELEASE_NOTES_v*.md              Release Notes
+version.properties                    版本号唯一来源
 ```
 
 ## 包信息
 
 - Application ID：`com.wynsmart.camera_importer`
-- minSdk：26
+- minSdk：26（Android 8.0+）
 - compileSdk / targetSdk：35
+- 内置 rsync：3.5.2-g41bbd895，arm64-v8a，GPLv3
+
+## 已知限制
+
+- 后台保活尚未实现，导入时请保持应用在前台
+- 暂不支持清理 / 弹出 SD 卡（来源为只读授权）
+- 语言切换、关于页、日志导出等功能尚未移植
+- NAS 同步使用 rsync daemon 协议；跨公网使用建议通过 VPN / Tailscale / SSH 隧道，不要直接暴露 873 端口
+- `.local` 主机名能否解析取决于手机系统与局域网环境，失败时改用 IP

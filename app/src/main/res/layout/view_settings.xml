@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:background="@color/surface">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingLeft="20dp"
+        android:paddingTop="14dp"
+        android:paddingRight="20dp"
+        android:paddingBottom="24dp">
+
+        <TextView
+            style="@style/SectionTitle"
+            android:paddingTop="0dp"
+            android:text="本地缓存" />
+
+        <TextView
+            android:id="@+id/cachePathText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="monospace"
+            android:textColor="@color/text_primary"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/cacheSpaceText"
+            style="@style/BodyText"
+            android:paddingTop="6dp"
+            android:text="" />
+
+        <TextView
+            style="@style/BodyText"
+            android:paddingTop="6dp"
+            android:text="缓存位于应用专属外部存储，不需要额外存储权限；卸载应用会清除缓存。请先确认 NAS 上已有完整副本，再删除缓存快照。" />
+
+        <TextView
+            style="@style/SectionTitle"
+            android:text="NAS 同步" />
+
+        <TextView
+            style="@style/FormLabel"
+            android:text="rsync 地址" />
+
+        <EditText
+            android:id="@+id/nasUrlEdit"
+            style="@style/FormEditText"
+            android:hint="rsync://user@host:873/module/path"
+            android:inputType="textUri" />
+
+        <TextView
+            style="@style/FormLabel"
+            android:text="密码（留空表示 NAS 不需要密码）" />
+
+        <EditText
+            android:id="@+id/nasPasswordEdit"
+            style="@style/FormEditText"
+            android:hint="rsync daemon 密码"
+            android:inputType="textPassword" />
+
+        <TextView
+            style="@style/BodyText"
+            android:paddingTop="4dp"
+            android:text="密码保存在应用私有配置中，并在同步时写入应用私有目录的 0600 密码文件。" />
+
+        <TextView
+            style="@style/FormLabel"
+            android:text="每文件最大重试次数（1–5）" />
+
+        <EditText
+            android:id="@+id/retryCountEdit"
+            style="@style/FormEditText"
+            android:inputType="number" />
+
+        <TextView
+            style="@style/FormLabel"
+            android:text="I/O 超时秒数（0 表示禁用）" />
+
+        <EditText
+            android:id="@+id/timeoutEdit"
+            style="@style/FormEditText"
+            android:inputType="number" />
+
+        <TextView
+            style="@style/FormLabel"
+            android:text="连接超时秒数（0 表示禁用）" />
+
+        <EditText
+            android:id="@+id/contimeoutEdit"
+            style="@style/FormEditText"
+            android:inputType="number" />
+
+        <Button
+            android:id="@+id/saveSettingsButton"
+            style="@style/PrimaryAction"
+            android:text="保存设置" />
+
+        <Button
+            android:id="@+id/testNasButton"
+            style="@style/SecondaryAction"
+            android:text="保存并测试 NAS 连接" />
+
+        <TextView
+            android:id="@+id/nasStatus"
+            style="@style/BodyText"
+            android:paddingTop="12dp"
+            android:textIsSelectable="true"
+            android:text="" />
+
+        <TextView
+            style="@style/SectionTitle"
+            android:text="内置 rsync" />
+
+        <TextView
+            android:id="@+id/rsyncStatusText"
+            style="@style/BodyText"
+            android:text="正在检测…" />
+    </LinearLayout>
+</ScrollView>
